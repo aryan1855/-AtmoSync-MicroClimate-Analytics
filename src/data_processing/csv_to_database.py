@@ -35,6 +35,34 @@ def import_csv_to_database():
             print("Error: Required columns are missing!")
             return
 
+        # Validate CSV data
+        df = df.dropna(subset=required_columns)
+
+        # Convert numeric columns
+        numeric_columns = [
+            "temperature",
+            "humidity",
+            "vibration"
+        ]
+
+        for column in numeric_columns:
+            df[column] = pd.to_numeric(
+                df[column], errors="coerce"
+            )
+
+        # Remove invalid numeric records
+        df = df.dropna(subset=numeric_columns)
+
+        # Validate humidity and vibration
+        df = df[
+            (df["humidity"] >= 0) &
+            (df["humidity"] <= 100) &
+            (df["vibration"] >= 0)
+        ]
+
+        print("CSV data validation completed!")
+        print("Valid records:", len(df))
+
         conn = create_connection()
 
         if conn:
